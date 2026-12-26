@@ -1,0 +1,219 @@
+<div class="game">
+  <header class="game-header">
+    <p class="eyebrow">CHRONICLES OF THE FALLEN KINGDOM</p>
+    <h1>The Ashen Throne</h1>
+    <p class="subtitle">Caelan, the Ashen Knight</p>
+  </header>
+
+  <nav class="game-nav">
+    <button class="nav-button active" onclick="showTab('battle', this)">Battle</button>
+    <button class="nav-button" onclick="showTab('reading', this)">Reading</button>
+    <button class="nav-button" onclick="showTab('codex', this)">Codex</button>
+    <button class="nav-button" onclick="showTab('inventory', this)">Inventory</button>
+    <button class="nav-button" onclick="showTab('history', this)">History</button>
+  </nav>
+
+  <!-- BATTLE TAB -->
+  <section id="battle" class="tab-panel active">
+    <div class="side-scroll-container">
+      
+      <!-- 1. STAGE ARENA (BATTLEFIELD) -->
+      <div class="stage-arena">
+        <div id="message" class="stage-message-overlay">
+          Ready to begin your journey...
+        </div>
+
+        <!-- READING TIMER (top-right) -->
+        <div id="stageTimer" class="stage-timer" title="Today's reading time">
+          <span class="stage-timer-dot"></span>
+          <span id="stageTimerLabel" class="stage-timer-label">PAUSED</span>
+          <strong id="stageTimerValue">00:00:00</strong>
+        </div>
+
+        <!-- HERO MODEL (CAELAN) WITH ID FOR JS ANIMATION -->
+        <div id="heroModel" class="hero-model-container">
+          <!-- Character sprite rendered via CSS background -->
+        </div>
+
+        <!-- ENEMY MODEL (ORC) -->
+        <div class="enemy-model-container">
+          <span style="font-size: 1.5rem; margin-bottom: 4px;">👹</span>
+          <span id="enemyNameDisplay" style="font-size: 0.4rem; text-align:center;">Orc Scout</span>
+        </div>
+      </div>
+
+      <!-- 2. BOTTOM HUD BAR -->
+      <div class="bottom-hud-panel">
+        
+        <!-- LEFT: CAELAN STATS -->
+        <div class="hud-player-info">
+          <div class="hud-gear-icons">
+            <div class="hud-icon-slot">⚔️</div>
+            <div class="hud-icon-slot">🛡️</div>
+            <div class="hud-icon-slot">📿</div>
+            <div class="hud-icon-slot">Lv.<span id="level">1</span></div>
+          </div>
+          
+          <div class="hud-player-stats">
+            <div class="hud-stat-line">
+              <span>CAELAN</span>
+              <span>HP <span id="playerHp">100</span>/<span id="playerMaxHp">100</span></span>
+            </div>
+            <div class="pixel-bar-sm">
+              <div id="playerHpBar" class="hp-fill-sm"></div>
+            </div>
+            
+            <div class="hud-stat-line">
+              <span>EXP <span id="exp">0</span></span>
+              <span>ATK <span id="attack">10</span></span>
+            </div>
+            <div class="pixel-bar-sm">
+              <div id="expBar" class="exp-fill-sm"></div>
+            </div>
+            <span id="expText" style="display:none;">0/100</span>
+          </div>
+        </div>
+
+        <!-- CENTER: SKILLS / PASSIVE INFO -->
+        <div class="hud-center-skills">
+          <div class="combo-arrow-bar">
+            <span>[⚔ ATK]</span> <span>➔</span> <span style="color:#2ecc71;">[BLOOD FEUD]</span>
+          </div>
+          <div style="font-size: 0.7rem; color: #657385;">Blood Feud: Greenskin Active (+20% vs Orcs)</div>
+          <button id="revivePlayerButton" type="button" style="display:none; background:#c0392b; color:#fff; border:none; padding:2px 8px; font-size:0.75rem; cursor:pointer;">Recover Caelan</button>
+        </div>
+
+        <!-- RIGHT: ENEMY / TARGET INFO -->
+        <div class="hud-target-info">
+          <div class="target-name-title">
+            <span id="monsterName">Orc Scout</span> <span id="enemyLevel" style="font-size:0.5rem; color:#888;">LV.1</span>
+          </div>
+          <div class="target-hp-bar">
+            <div id="monsterHpBar" class="target-hp-fill"></div>
+          </div>
+          <div class="target-status-debuff">
+            HP: <span id="hp">25</span>/<span id="maxHp">25</span> | EXP: <span id="monsterReward">18</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- FARM BOSS CONTROL BAR -->
+      <div id="farmBossPanel" class="boss-control-bar">
+        <div style="font-size: 0.85rem;">
+          <span class="enemy-badge boss-badge" style="background:#78281f; color:#f5b7b1; padding:2px 6px; font-size:0.5rem;">FARM BOSS</span>
+          <strong id="bossName" style="color:#f1c40f; margin-left:6px;">???</strong>
+          <span style="color:#888; margin-left:10px;">HP: <span id="bossCurrentHp">500</span>/<span id="bossMaxHp">500</span></span>
+        </div>
+        <div>
+          <button id="challengeBossButton" class="action-btn" onclick="challengeFarmBoss()">Challenge Boss</button>
+          <button id="leaveBossButton" class="action-btn" onclick="leaveFarmBoss()">Leave</button>
+        </div>
+        <!-- Hidden elements required by JS logic -->
+        <span id="bossRewardDisplay" style="display:none;">300</span>
+        <span id="bossDefeatedCount" style="display:none;">0</span>
+        <span id="bossStatus" style="display:none;"></span>
+        <div id="bossHpBar" style="display:none;"></div>
+        <span id="encounterTypeBadge" style="display:none;"></span>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- READING TAB -->
+  <section id="reading" class="tab-panel">
+    <div style="padding: 20px;">
+      <p class="eyebrow">THE PATH OF KNOWLEDGE</p>
+      <h2>Reading Session</h2>
+      <div style="background:#090c12; border:1px solid #2a3242; padding:15px; margin-top:10px;">
+        <p class="section-label">TOTAL READING TIME</p>
+        <h2 id="readingTime" class="timer" style="font-size:2rem; margin:10px 0; color:#fff;">00:00:00</h2>
+        <div style="display:flex; gap:10px;">
+          <button id="startButton" class="action-btn" onclick="startReading()">Start Reading</button>
+          <button class="action-btn" onclick="pauseReading()">Pause</button>
+        </div>
+        <p id="readingStatus" style="margin-top:10px; color:#888;">Session paused</p>
+      </div>
+
+      <div style="background:#090c12; border:1px solid #2a3242; padding:15px; margin-top:15px;">
+        <p class="eyebrow">DAILY PROGRESS</p>
+        <h2>Daily Statistics</h2>
+        <p class="section-label">TODAY'S READING</p>
+        <h2 id="todayReading" class="timer" style="font-size:1.5rem; margin:5px 0; color:#fff;">00:00:00</h2>
+        <div style="display:flex; justify-content:space-between; font-size:0.9rem;">
+          <span>Daily Goal</span><strong><span id="goalMinutes">30</span> min</strong>
+        </div>
+        <div class="pixel-bar-sm" style="margin:8px 0;"><div id="goalBar" class="exp-fill-sm" style="width:0%;"></div></div>
+        <div style="display:grid; gap:8px; margin-top:10px;">
+          <label for="goalInput" style="font-size:0.85rem;">Set daily goal (1-1440 minutes)</label>
+          <input id="goalInput" type="number" min="1" max="1440" value="30" style="padding:6px; background:#000; color:#fff; border:1px solid #3a4556;">
+          <button class="action-btn" onclick="saveDailyGoal()">Save Goal</button>
+        </div>
+        <p id="goalMessage" style="margin-top:8px; color:#888;">Keep going, Caelan.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CODEX TAB -->
+  <section id="codex" class="tab-panel">
+    <div style="padding: 20px;">
+      <p class="eyebrow">ARCHIVES OF THE FALLEN</p>
+      <h2>Codex Archives</h2>
+      <div style="display:flex; gap:8px; margin:15px 0;">
+        <button id="monsterCodexTab" class="action-btn" onclick="showCodexCategory('monsters', this)">Monsters</button>
+        <button id="itemCodexTab" class="action-btn" onclick="showCodexCategory('items', this)">Items</button>
+      </div>
+
+      <div id="monsterCodexPanel">
+        <div style="display:flex; justify-content:space-between; background:#090c12; border:1px solid #2a3242; padding:10px; margin:10px 0;">
+          <span>DISCOVERED</span>
+          <strong id="codexCount">0 / 3</strong>
+        </div>
+        <div id="monsterCodex" style="display:grid; gap:10px;"></div>
+      </div>
+
+      <div id="itemCodexPanel" hidden>
+        <div style="display:flex; justify-content:space-between; background:#090c12; border:1px solid #2a3242; padding:10px; margin:10px 0;">
+          <span>ITEMS DISCOVERED</span>
+          <strong id="itemCodexCount">0/0</strong>
+        </div>
+        <div id="itemCodexList" style="display:grid; gap:10px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INVENTORY TAB -->
+  <section id="inventory" class="tab-panel">
+    <div style="padding: 20px;">
+      <p class="eyebrow">CAELAN'S EQUIPMENT</p>
+      <h2>Inventory & Gear</h2>
+    </div>
+  </section>
+
+  <!-- HISTORY TAB -->
+  <section id="history" class="tab-panel">
+    <div style="padding: 20px;">
+      <p class="eyebrow">CHRONICLES OF YOUR PROGRESS</p>
+      <h2>Daily History</h2>
+      <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin:15px 0;">
+        <div style="background:#090c12; border:1px solid #2a3242; padding:10px; text-align:center;">
+          <span style="font-size:0.65rem; color:#888;">READ TODAY</span>
+          <strong id="historyTodayReading" style="display:block; font-size:1.2rem; color:#fff; margin-top:5px;">00:00:00</strong>
+        </div>
+        <div style="background:#090c12; border:1px solid #2a3242; padding:10px; text-align:center;">
+          <span style="font-size:0.65rem; color:#888;">MONSTERS DEFEATED</span>
+          <strong id="historyTodayMonsters" style="display:block; font-size:1.2rem; color:#fff; margin-top:5px;">0</strong>
+        </div>
+        <div style="background:#090c12; border:1px solid #2a3242; padding:10px; text-align:center;">
+          <span style="font-size:0.65rem; color:#888;">BOSSES DEFEATED</span>
+          <strong id="historyTodayBosses" style="display:block; font-size:1.2rem; color:#fff; margin-top:5px;">0</strong>
+        </div>
+      </div>
+      <div id="dailyHistoryList" style="display:grid; gap:10px; margin-top:10px;"></div>
+    </div>
+  </section>
+
+  <footer style="display:flex; justify-content:space-between; padding:12px 20px; font-size:0.6rem; color:#657385; border-top:1px solid #1c222e;">
+    <span>ASHEN KINGDOM</span><span>PROGRESS IS PRESERVED</span>
+  </footer>
+</div>
